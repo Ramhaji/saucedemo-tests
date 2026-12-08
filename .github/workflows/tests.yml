@@ -39,6 +39,10 @@ jobs:
           ref: gh-pages
           path: gh-pages
 
+      - name: Создаем папку для истории Allure (на случай первого запуска)
+        if: always()
+        run: mkdir -p allure-history && cp -r gh-pages/history allure-history/history || true
+
       - name: Генерируем отчёт Allure
         uses: simple-elf/allure-report-action@v1.7
         if: always()
