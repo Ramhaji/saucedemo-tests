@@ -3,10 +3,10 @@ name: Run UI & API Tests with Allure
 on:
   push:
     branches: [ main, master ]
-  workflow_dispatch:  # Позволяет запускать тесты вручную кнопкой на GitHub
+  workflow_dispatch:
 
 permissions:
-  contents: write  # Права для публикации отчёта на GitHub Pages
+  contents: write
 
 jobs:
   run-tests:
@@ -29,9 +29,9 @@ jobs:
 
       - name: Запускаем Pytest (UI + API)
         run: pytest
-        continue-on-error: true  # Чтобы отчёт собрался, даже если какой-то тест упал
+        continue-on-error: true
 
-      - name: Загружаем историю прошлых запусков для трендов Allure
+      - name: Загружаем историю прошлых запусков из gh-pages
         uses: actions/checkout@v4
         if: always()
         continue-on-error: true
@@ -39,17 +39,14 @@ jobs:
           ref: gh-pages
           path: gh-pages
 
-      - name: Создаем папку для истории Allure (на случай первого запуска)
+      - name: Устанавливаем Allure и генерируем отчёт
         if: always()
-        run: mkdir -p allure-history && cp -r gh-pages/history allure-history/history || true
-
-      - name: Генерируем отчёт Allure
-        uses: simple-elf/allure-report-action@v1.7
-        if: always()
-        with:
-          allure_results: allure-results
-          allure_history: allure-history
-          keep_reports: 10
+        run: |
+          mkdir -p allure-results/history
+          cp -r gh-pages/history/* allure-results/history/ 2>/dev/null || true
+          curl -sL https://github.com -o allure.tgz
+          tar -zxf allure.tgz
+          ./allure-2.32.0/bin/allure generate allure-results -o allure-report --clean
 
       - name: Публикуем отчёт на GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
@@ -57,4 +54,4 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
-          publish_dir: allure-history
+          publish_dir: allure-report
