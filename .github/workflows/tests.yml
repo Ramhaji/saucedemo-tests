@@ -44,9 +44,9 @@ jobs:
         run: |
           mkdir -p allure-results/history
           cp -r gh-pages/history/* allure-results/history/ 2>/dev/null || true
-          curl -sL https://github.com -o allure.tgz
-          tar -zxf allure.tgz
-          ./allure-2.32.0/bin/allure generate allure-results -o allure-report --clean
+          npm install -g allure-commandline
+          allure generate allure-results -o allure-report --clean
+      
 
       - name: Публикуем отчёт на GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
