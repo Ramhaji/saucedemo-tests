@@ -1,6 +1,9 @@
-playwright
 pytest
 requests
+playwright
 pytest-playwright
 allure-pytest
 python-dotenv
+fastapi==0.115.0
+starlette<0.40.0
+uvicorn

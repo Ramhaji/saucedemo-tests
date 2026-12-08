@@ -1,0 +1,56 @@
+name: Run UI & API Tests with Allure
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:  # Позволяет запускать тесты вручную кнопкой на GitHub
+
+permissions:
+  contents: write  # Права для публикации отчёта на GitHub Pages
+
+jobs:
+  run-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Скачиваем код репозитория
+        uses: actions/checkout@v4
+
+      - name: Устанавливаем Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Устанавливаем зависимости и браузер Chromium
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          playwright install chromium --with-deps
+
+      - name: Запускаем Pytest (UI + API)
+        run: pytest
+        continue-on-error: true  # Чтобы отчёт собрался, даже если какой-то тест упал
+
+      - name: Загружаем историю прошлых запусков для трендов Allure
+        uses: actions/checkout@v4
+        if: always()
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - name: Генерируем отчёт Allure
+        uses: simple-elf/allure-report-action@v1.7
+        if: always()
+        with:
+          allure_results: allure-results
+          allure_history: allure-history
+          keep_reports: 10
+
+      - name: Публикуем отчёт на GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        if: always()
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: allure-history
