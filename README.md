@@ -1,4 +1,8 @@
-# QA Automation Template (Python + Pytest + Playwright)
+# UI & API Test Automation Framework (Python + Playwright + Pytest)
+
+[![Allure Report](https://img.shields.io/badge/Allure_Report-Live_Dashboard-brightgreen?style=for-the-badge)](https://ramhaji.github.io/saucedemo-tests/)
+> **Интерактивный отчёт о последнем прогоне автотестов (CI/CD):** [Открыть Allure Report в браузере](https://ramhaji.github.io/saucedemo-tests/)
+> *(Отчёт генерируется автоматически через GitHub Actions при каждом пуше и содержит историю прогонов, шаги запросов и результаты UI/API проверок).*
 
 Базовый шаблон фреймворка для автоматизации UI- и API-тестирования на Python с использованием паттерна Page Object Model (POM) и генерацией отчетов Allure.
 
